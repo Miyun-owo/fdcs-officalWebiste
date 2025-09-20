@@ -1,0 +1,5 @@
+{
+  "rules": "firestore.rules",
+  "indexes": [],
+  "fieldOverrides": []
+}

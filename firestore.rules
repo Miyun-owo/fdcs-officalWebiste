@@ -1,0 +1,37 @@
+rules_version='2'
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      // This rule allows anyone with your database reference to view, edit,
+      // and delete all data in your database. It is useful for getting
+      // started, but it is configured to expire after 30 days because it
+      // leaves your app open to attackers. At that time, all client
+      // requests to your database will be denied.
+      //
+      // Make sure to write security rules for your app before that time, or
+      // else all client requests to your database will be denied until you
+      // update your rules.
+      //allow read, write: if request.time < timestamp.date(2025, 10, 20);
+      // 1 users collection
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId; 
+      // 只有自己可以讀寫自己的帳號資料
+    }
+
+    // 2 attendance / grades / rewards
+    match /{collection}/{docId} {
+      allow read: if request.auth != null;
+      // 任何登入的學員都能讀資料
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['developer', 'admin'];
+      // 只有 Developer / Admin 可以新增或修改資料
+    }
+
+    // 3 公開資料（給 Guest）
+    match /public/{docId} {
+      allow read: if true;   // 未登入也能讀
+      allow write: if false; // 不能寫
+    }
+    }
+  }
+}
